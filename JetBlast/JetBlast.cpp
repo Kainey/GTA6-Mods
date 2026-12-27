@@ -170,7 +170,7 @@ void WriteIni() {
     for (int i = 0; i < kCount; ++i)
         GetPrivateProfileStringA("Options", settings[i].key, settings[i].def, values[i], sizeof(values[i]), g_ini);
     if (fopen_s(&f, g_ini, "w") != 0 || !f) return;
-    fprintf(f, "; JetBlast by Kainey - BETA. Read when the game starts: restart it after a change.\n%s\n[Options]\n", kMarker);
+    fprintf(f, "; JetBlast by Kainey - BETA 2. Read when the game starts: restart it after a change.\n%s\n[Options]\n", kMarker);
     for (int i = 0; i < kCount; ++i) fprintf(f, "\n%s=%s\n%s", settings[i].key, values[i], settings[i].about);
     fclose(f);
     char msg[MAX_PATH + 40]; sprintf_s(msg, "JetBlast: ini written: %s", g_ini); Log(msg);
@@ -964,7 +964,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
     g_host = host;
     info->size = sizeof(*info);
     info->abi_major = VISE_ABI_MAJOR; info->abi_minor = VISE_ABI_MINOR;
-    static const char kName[] = "JetBlast", kVer[] = "0.2.0", kAuthor[] = "Kainey";
+    static const char kName[] = "JetBlast", kVer[] = "Beta 2", kAuthor[] = "Kainey";
     info->name = {kName, sizeof(kName) - 1}; info->version = {kVer, sizeof(kVer) - 1}; info->author = {kAuthor, sizeof(kAuthor) - 1};
     vise_target_image_info_v1 ti{}; ti.size = sizeof(ti);
     if (host->target_image(host->ctx, &ti) == VISE_OK && ti.build.len &&

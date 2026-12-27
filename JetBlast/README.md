@@ -1,13 +1,13 @@
-**JetBlast (BETA)**
+**JetBlast (BETA 2)**
 
 - Stronger jet blast behind planes, and air intake suction in front of the engines
 - VISE plugin for GTA VI (game build 1.0.2.1)
 
 
-**Changes in 0.2.0**
+**Changes in Beta 2**
 
 - Much stronger by default: BlastPower goes from 20 to 100, SuctionPower from 10 to 50 and TipPower from 1 to 10
-- Updating from 0.1.0: your `JetBlast.ini` keeps its old values. Delete it to get the new defaults
+- Updating from the first beta: your `JetBlast.ini` keeps its old values. Delete it to get the new defaults
 
 
 **Features**
