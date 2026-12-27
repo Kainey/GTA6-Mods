@@ -4,6 +4,12 @@
 - VISE plugin for GTA VI (game build 1.0.2.1)
 
 
+**Changes in 0.2.0**
+
+- Much stronger by default: BlastPower goes from 20 to 100, SuctionPower from 10 to 50 and TipPower from 1 to 10
+- Updating from 0.1.0: your `JetBlast.ini` keeps its old values. Delete it to get the new defaults
+
+
 **Features**
 
 - Blast and suction follow the engine RPM
@@ -15,9 +21,9 @@
 
 **Settings (JetBlast.ini)**
 
-- BlastPower: strength of the blast (default 20, 1.0 = the game as it is)
-- SuctionPower: strength of the intake (default 10, 0 = off, maximum 50)
-- SpinPower and TipPower: how much things turn and tip over
+- BlastPower: strength of the blast (default 100, 1.0 = the game as it is)
+- SuctionPower: strength of the intake (default 50, 0 = off, maximum 50)
+- SpinPower and TipPower: how much things turn and tip over (defaults 1 and 10, 0 = none, maximum 10)
 - AffectPlayer, AffectPedestrians, AffectObjects: choose what gets pushed
 - ShowZone=1: shows the blast and intake cones on screen
 - The ini is read when the game starts

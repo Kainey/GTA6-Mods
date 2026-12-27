@@ -153,13 +153,13 @@ void WriteIni() {
     }
     struct Setting { const char* key; const char* def; const char* about; };
     static const Setting settings[] = {
-        {"BlastPower", "20", "; Blast behind the engines at full revs. Default 20. 1.0 = the game as it is. No maximum.\n"
+        {"BlastPower", "100", "; Blast behind the engines at full revs. Default 100. 1.0 = the game as it is. No maximum.\n"
                               "; At idle the mod adds nothing; in between it rises with the engine RPM.\n"},
-        {"SuctionPower", "10", "; Air intake: pulls towards the engine from the front, following the RPM. Default 10. 0 = off. Maximum 50.\n"},
+        {"SuctionPower", "50", "; Air intake: pulls towards the engine from the front, following the RPM. Default 50. 0 = off. Maximum 50.\n"},
         {"SpinPower", "1.0", "; How much the blast turns things round (flat rotation), from where the cone catches them.\n"
                              "; 1.0 = normal, 0 = none, maximum 10.\n"},
-        {"TipPower", "1.0", "; How much the blast tips things over: the side facing the engine lifts.\n"
-                            "; 1.0 = normal, 0 = none, maximum 10.\n"},
+        {"TipPower", "10.0", "; How much the blast tips things over: the side facing the engine lifts.\n"
+                            "; Default 10. 1.0 = normal, 0 = none, maximum 10.\n"},
         {"AffectPlayer", "1", "; 1 = you and the vehicle you drive are pushed too, 0 = never.\n"},
         {"AffectPedestrians", "1", "; 1 = pedestrians are knocked down and pushed, 0 = left alone.\n"},
         {"AffectObjects", "1", "; 1 = loose objects are pushed too, 0 = left alone.\n"},
@@ -197,18 +197,18 @@ void FindIni() {
 
 void ReadIni() {
     if (!g_ini[0]) return;
-    float p = IniFloat("BlastPower", 20.f);
+    float p = IniFloat("BlastPower", 100.f);
     p = !std::isfinite(p) || p < 1.f ? 1.f : p;            // no upper limit
     if (p != g_power) { char b[64]; sprintf_s(b, "JetBlast: BlastPower = %.2f", p); Log(b); }
     g_power = p;
     g_player = GetPrivateProfileIntA("Options", "AffectPlayer", 1, g_ini) != 0;
     g_peds = GetPrivateProfileIntA("Options", "AffectPedestrians", 1, g_ini) != 0;
     g_objects = GetPrivateProfileIntA("Options", "AffectObjects", 1, g_ini) != 0;
-    const float sp = IniFloat("SuctionPower", 10.f);
+    const float sp = IniFloat("SuctionPower", 50.f);
     g_suction = !std::isfinite(sp) || sp < 0.f ? 0.f : sp > 50.f ? 50.f : sp;
     const float spin = IniFloat("SpinPower", 1.f);
     g_spinPower = !std::isfinite(spin) || spin < 0.f ? 0.f : spin > 10.f ? 10.f : spin;
-    const float tip = IniFloat("TipPower", 1.f);
+    const float tip = IniFloat("TipPower", 10.f);
     g_tipPower = !std::isfinite(tip) || tip < 0.f ? 0.f : tip > 10.f ? 10.f : tip;
     g_showZone = GetPrivateProfileIntA("Options", "ShowZone", 0, g_ini) != 0;
     // EditCones is not listed in the ini: adding EditCones=1 by hand opens the cone editor.
@@ -964,7 +964,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
     g_host = host;
     info->size = sizeof(*info);
     info->abi_major = VISE_ABI_MAJOR; info->abi_minor = VISE_ABI_MINOR;
-    static const char kName[] = "JetBlast", kVer[] = "0.1.0", kAuthor[] = "Kainey";
+    static const char kName[] = "JetBlast", kVer[] = "0.2.0", kAuthor[] = "Kainey";
     info->name = {kName, sizeof(kName) - 1}; info->version = {kVer, sizeof(kVer) - 1}; info->author = {kAuthor, sizeof(kAuthor) - 1};
     vise_target_image_info_v1 ti{}; ti.size = sizeof(ti);
     if (host->target_image(host->ctx, &ti) == VISE_OK && ti.build.len &&
