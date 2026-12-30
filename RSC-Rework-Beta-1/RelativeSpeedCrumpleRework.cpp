@@ -82,7 +82,7 @@ constexpr int kMaxCars    = 256;
 constexpr int kForgetPolls = 40;           // ~20 s without being near: forget the car
 float g_multMine       = 2.0f;              // settings: YourCarDeformation
 float g_multOthers     = 3.0f;              // settings: OtherCarsDeformation
-bool  g_partsBreak     = false;             // settings: PartsBreakOff
+bool  g_partsBreak     = false;             // settings: StrongerParts=0
 bool  g_wheelsBreak    = true;             // settings: WheelsCanBreak
 bool  g_includeMission = false;            // settings: IncludeMissionVehicles
 bool  g_engineFails    = true;             // settings: EngineKeepsFailing
@@ -617,23 +617,38 @@ void AddTopLine(const char* path, const char* marker, const char* line) {
     fclose(f);
 }
 
-// Older ini: adds the headlights remark just above PartsBreakOff.
-#define HEADLIGHTS_NOTE "; (0 does not cover the headlights: they can still fall off in a crash)\n"
-void AddHeadlightsNote(const char* path) {
+// 1 leaves the parts as the game has them; 0 calls ENABLE_VEHICLE_PART_BREAKING.
+#define STRONGER_PARTS_NOTE \
+    "; 1 = bonnet, doors and bumpers are better attached, for better-looking crashes (0 = they come off more easily)\n" \
+    "; (even with 1, a crash can still tear them off, and the headlights can still fall off)\n"
+// Older ini: PartsBreakOff becomes StrongerParts, its opposite. The player's choice is kept.
+void RenamePartsOption(const char* path) {
+    const int old = GetPrivateProfileIntA("Options", "PartsBreakOff", 7, path);
+    if (old == 7) return;
     static char text[16384];
     FILE* f = nullptr;
     if (fopen_s(&f, path, "r") != 0 || !f) return;
     const size_t n = fread(text, 1, sizeof(text) - 1, f);
     fclose(f);
     text[n] = 0;
-    if (n >= sizeof(text) - 1 || strstr(text, "headlights")) return;
-    char* at = strstr(text, "\nPartsBreakOff");
-    if (!at) return;
-    at++;
+    if (n >= sizeof(text) - 1) return;
+    std::string s = text;
+    const size_t nl = s.find("\nPartsBreakOff");
+    if (nl == std::string::npos) return;
+    size_t from = nl + 1, end = s.find('\n', from);
+    end = end == std::string::npos ? s.size() : end + 1;
+    while (from >= 2) {                                   // up over its comment lines
+        const size_t up = s.rfind('\n', from - 2);
+        const size_t prev = up == std::string::npos ? 0 : up + 1;
+        if (s[prev] != ';') break;
+        from = prev;
+    }
+    std::string now;
+    if (GetPrivateProfileIntA("Options", "StrongerParts", 7, path) == 7)
+        now = std::string(STRONGER_PARTS_NOTE) + (old ? "StrongerParts=0\n" : "StrongerParts=1\n");
+    s.replace(from, end - from, now);
     if (fopen_s(&f, path, "w") != 0 || !f) return;
-    fwrite(text, 1, (size_t)(at - text), f);
-    fputs(HEADLIGHTS_NOTE, f);
-    fputs(at, f);
+    fputs(s.c_str(), f);
     fclose(f);
 }
 
@@ -642,7 +657,7 @@ void AddHeadlightsNote(const char* path) {
 struct IniDefault { const char* key; int value; };
 constexpr IniDefault kIniDefaults[] = {
     {"EngineWearOn", 1}, {"KillOtherCarPassengers", 1}, {"KillYourPassengers", 0}, {"SpareStoryCharacters", 1},
-    {"PlayerAdvantage", 0}, {"IncludeMissionVehicles", 0}, {"PartsBreakOff", 0}, {"WheelsCanBreak", 1}, {"StuckWheelBurst", 0}, {"StuckWheelEject", 0}, {"WheelThrowAngle", 5},
+    {"PlayerAdvantage", 0}, {"IncludeMissionVehicles", 0}, {"StrongerParts", 1}, {"WheelsCanBreak", 1}, {"StuckWheelBurst", 0}, {"StuckWheelEject", 0}, {"WheelThrowAngle", 5},
     {"CrashKillsEngine", 0}, {"CrashKillsMissionEngine", 0}, {"CrashLog", 0}, {"CrashDisplay", 0}, {"CarMarkers", 0}, {"IndestructibleEngine", 0}, {"TyreDisplay", 0}, {"WheelKeys", 1},
     {"CrashTestMode", 0}};
 void AddDefaults(const char* path) {
@@ -874,7 +889,7 @@ void ReadOptions() {
     const char* path = g_optionsPath;
     auto on = [&](const char* section, const char* key, bool now) { return GetPrivateProfileIntA(section, key, now, path) != 0; };
     g_includeMission = on("Options", "IncludeMissionVehicles", g_includeMission);
-    g_partsBreak     = on("Options", "PartsBreakOff", g_partsBreak);
+    g_partsBreak     = !on("Options", "StrongerParts", !g_partsBreak);
     g_wheelsBreak    = on("Options", "WheelsCanBreak", g_wheelsBreak);
     g_stuckEject     = on("Experimental", "StuckWheelEject", g_stuckEject);
     g_stuckBurst     = on("Experimental", "StuckWheelBurst", g_stuckBurst);
@@ -1001,6 +1016,10 @@ void ReplaceNote(const char* path, const char* old, const char* now) {
 
 #define PLANNED_NOTE \
     "; Planned for a future version: crashes between cars worked out from the mass of each car, instead of the relative speed shared half each."
+#define EBS_NOTE \
+    "; EBS (equivalent barrier speed): a crash between two cars does the same damage to each car as hitting a wall at half their relative speed. That wall speed is the EBS.\n" \
+    "; Example: hitting a wall at 100 km/h = hitting a parked car at 200 km/h, or a head-on crash with both cars at 100 km/h."
+#define EBS_USE "; Body damage, deaths and engine killed by a crash use the EBS. Only the speed into the surface counts."
 #define MOD_TITLE_NOTE \
     "; RSC Rework (Relative Speed Crumple): Improved crashes & deformation - Beta 1\n; 1 = on, 0 = off"
 void LoadOptions() {
@@ -1016,14 +1035,13 @@ void LoadOptions() {
               "; - a car you jump out of while it is moving may not deform\n"
               "; - made for game build 1.0.2.1 only\n"
               "; - many options have not been fully tested in game\n"
-              "; Body damage: each car takes a wall at half the RELATIVE speeds, counting only the speed into the surface.\n; This speed is the EBS (equivalent barrier speed). Deaths and engine killed by a crash use it too (two cars head-on at 60 km/h each = EBS 60).\n"
+              EBS_NOTE "\n" EBS_USE "\n"
               PLANNED_NOTE "\n"
               "[Options]\n"
               "; 0 = mission vehicles are left alone, 1 = the mod affects them too (missions include races)\n"
               "IncludeMissionVehicles=0\n"
-              "; 1 = bumpers, doors and bonnet can detach from the car (off by default: it makes crashes look less impressive)\n"
-              HEADLIGHTS_NOTE
-              "PartsBreakOff=0\n"
+              STRONGER_PARTS_NOTE
+              "StrongerParts=1\n"
               "; 1 = wheels can bend and break off\n"
               "WheelsCanBreak=1\n"
               "; the engine wears down under 75 % health\n"
@@ -1061,8 +1079,7 @@ void LoadOptions() {
     }
     MoveToExperimental(path);
     AddKillOthersLine(path);
-    AddHeadlightsNote(path);
-    AddTopLine(path, "RELATIVE speeds", "; Body damage: each car takes a wall at half the RELATIVE speeds, counting only the speed into the surface.\n; This speed is the EBS (equivalent barrier speed). Deaths and engine killed by a crash use it too (two cars head-on at 60 km/h each = EBS 60).");
+    RenamePartsOption(path);
     AddTopLine(path, "Planned for a future version", PLANNED_NOTE);
     ReplaceNote(path, "; - only the 20 closest cars are handled\n", "");   // not an issue: an optimisation
     AddTopLine(path, "Known issues", "; Known issues and limits:\n; - a car you jump out of while it is moving may not deform\n; - made for game build 1.0.2.1 only\n; - many options have not been fully tested in game");
@@ -1076,8 +1093,8 @@ void LoadOptions() {
     for (const char* key : {"KillYourPassengers", "IncludeMissionVehicles"})      // older ini: add the line
         if (GetPrivateProfileIntA("Options", key, 7, path) == 7)
             WritePrivateProfileStringA("Options", key, "0", path);
-    if (GetPrivateProfileIntA("Options", "PartsBreakOff", 7, path) == 7)
-        WritePrivateProfileStringA("Options", "PartsBreakOff", "0", path);
+    if (GetPrivateProfileIntA("Options", "StrongerParts", 7, path) == 7)
+        WritePrivateProfileStringA("Options", "StrongerParts", "1", path);
     if (GetPrivateProfileIntA("Options", "WheelsCanBreak", 7, path) == 7)
         WritePrivateProfileStringA("Options", "WheelsCanBreak", "1", path);
     if (GetPrivateProfileIntA("Options", "CrashKillsEngine", 7, path) == 7)
@@ -1096,15 +1113,16 @@ void LoadOptions() {
     RenameCrashTestOption(path);
     AddSpawnedCarNote(path);
     CompleteNote(path, "1 = the mod affects them too", " (missions include races)");
-    CompleteNote(path, "can detach from the car", " (off by default: it makes crashes look less impressive)");
-    CompleteNote(path, "they can still fall off in a crash)", "\n; (0 does not stop parts from coming off completely: they just come off less in crashes)");
     AddDefaults(path);
-    for (const char* key : {"IncludeMissionVehicles", "PartsBreakOff", "WheelsCanBreak"}) MoveAboveEngineWear(path, key);
+    for (const char* key : {"IncludeMissionVehicles", "StrongerParts", "WheelsCanBreak"}) MoveAboveEngineWear(path, key);
     AddOptionUnder(path, "StuckWheelBurst", "PlayerAdvantage", STUCK_WHEEL_OPTION);
     RenewStuckWheelNote(path);
     ReplaceNote(path, "a crash above 150 km/h of relative speed kills the engine", "a crash above 100 km/h of EBS kills the engine");
     for (const char* old : {"; Deaths and engine: the full relative speed (two cars head-on at 50 km/h each = 100 km/h).", "; Engine killed by a crash: the same wall speed. Deaths: the full relative speed (two cars head-on at 50 km/h each = 100 km/h).", "; Deaths and engine killed by a crash: the same wall speed (two cars head-on at 60 km/h each = 60 km/h).", "; This speed is called delta. Deaths and engine killed by a crash use it too (two cars head-on at 60 km/h each = delta 60)."})
         ReplaceNote(path, old, "; This speed is the EBS (equivalent barrier speed). Deaths and engine killed by a crash use it too (two cars head-on at 60 km/h each = EBS 60).");
+    ReplaceNote(path, "; Body damage: each car takes a wall at half the RELATIVE speeds, counting only the speed into the surface.", EBS_NOTE);
+    ReplaceNote(path, "; This speed is the EBS (equivalent barrier speed). Deaths and engine killed by a crash use it too (two cars head-on at 60 km/h each = EBS 60).", EBS_USE);
+    AddTopLine(path, "a crash between two cars does the same damage", EBS_NOTE "\n" EBS_USE);
     ReplaceNote(path, "die in crashes above about 100 km/h of relative speed", "die in crashes above 60 km/h of EBS");
     ReplaceNote(path, "above 60 km/h of wall speed", "above 60 km/h of EBS");
     ReplaceNote(path, "above 100 km/h of wall speed", "above 100 km/h of EBS");

@@ -2,13 +2,13 @@
 
 **The faster you crash, the more your car crumples.**
 
-RSC Rework is a VISE plugin for GTA VI (game build 1.0.2.1). It is a new version of **RelativeSpeedCrumple**, with a new way to measure crashes.
+RSC Rework is a VISE plugin for GTA VI (game build 1.0.2.1).
 
-Body damage depends on the **EBS** (equivalent barrier speed): the speed at which your car would have to hit a solid wall to take the same crash. Two cars hitting head-on at 50 km/h each both get an EBS of 50 km/h.
+This mod increases the game's base car deformation, based on speed, what you hit and at what angle. Compared to the original mod (Relative Speed Crumple), crashes against other cars now deal about half the damage, because each car absorbs part of the impact.
 
-**Why 50 and not 100?** The two cars do close in on each other at 100 km/h, but they share the crash. A wall does not move or crumple, so your car takes everything. Another car can move and crumple too, so it absorbs its own half. With two cars of the same mass, they stop each other: the point where they touch does not move, just like a solid wall. Each car goes from 50 to 0 km/h, exactly as if it had hit a wall at 50 km/h.
+The EBS (equivalent barrier speed) is used as the damage scale instead of the relative speed. A crash between two cars does the same damage to each car as hitting a wall at half their relative speed. That wall speed is the EBS. Example: hitting a wall at 100 km/h = hitting a parked car at 200 km/h, or a head-on crash with both cars at 100 km/h. In the original mod, these car crashes counted as a 200 km/h impact for each car involved.
 
-**The higher the EBS, the softer the body of the car.** A softer body crumples more in the same crash.
+The 1.0 update will include a formula that takes mass into account, for a better split of the damage.
 
 **Do not install it together with RelativeSpeedCrumple.** Use one or the other.
 
@@ -23,34 +23,25 @@ Body damage depends on the **EBS** (equivalent barrier speed): the speed at whic
 
 
 **Features**
+- Increased car deformation, especially at high speed
+- Bonnet, doors and bumpers are better attached, for better-looking crashes (can be toggled)
+- Wheels can bend and break off (on by default)
+- Mission and race vehicles can be affected too (off by default)
+- People in other cars can die in violent crashes (on by default)
+- Your passengers can die too (off by default)
+- Story characters are protected (can be toggled)
+- A damaged engine (below 75% health) keeps wearing down until it dies (can be toggled)
+- A violent crash can kill the engine instantaneously (off by default)
 
-Every option is in `RelativeSpeedCrumpleRework.ini`, created next to the plugin on first launch. 1 = on, 0 = off. Restart the game after a change.
+**Experimental** (off by default)
+- Half damage for your car
+- A stuck front wheel can burst its tyre (`StuckWheelBurst`)
+- A stuck front wheel can come off (`StuckWheelBurst` must be on too)
 
-**Crashes**
-- `IncludeMissionVehicles` (off by default): the mod affects mission vehicles too, including races
-- `PartsBreakOff` (off by default): bumpers, doors and bonnet can detach. When off, they can still come off, just less often
-- `WheelsCanBreak` (on by default): wheels can bend and break off
+**Debug** (off by default)
+- Crash test mode with the numpad
 
-**People**
-- `KillOtherCarPassengers` (on by default): people in other cars die above 60 km/h of EBS
-- `KillYourPassengers` (off by default): your passengers can die too
-- `SpareStoryCharacters` (on by default): Jason, Lucia and mission characters do not die. Turn it off for hardcore mode
-
-**Engine**
-- `EngineWearOn` (on by default): an engine under 75 % health keeps wearing down until it dies
-- `CrashKillsEngine` (**off by default**): a crash above 100 km/h of EBS kills the engine
-- `CrashKillsMissionEngine` (off by default): the same on mission vehicles. Needs `CrashKillsEngine=1`
-
-**Experimental** (still being tested, your car only)
-- `PlayerAdvantage` (off by default): halves the damage multiplier of your car
-- `StuckWheelBurst` (off by default): a front wheel stuck for 2 seconds in the last minute while you accelerate gets a burst tyre
-- `StuckWheelEject` (off by default): the stuck wheel comes off and rolls away instead. Needs `StuckWheelBurst=1`
-
-**Debug**
-- `CrashTestMode` (off by default): repeatable crash tests with the numpad (NumLock on)
-  - Numpad 1, 2, 3: a car appears 100 m ahead (same direction, side on, or facing you). It is the same model as yours, or a Vapid Stanier if you are on foot
-  - Numpad 0: speed limiter on / off (100 km/h to start with)
-  - Numpad 6 / 4: speed +10 / -10 km/h
+Every option is in `RelativeSpeedCrumpleRework.ini`, created next to the plugin on first launch. Restart the game after a change.
 
 
 **Coming soon**
