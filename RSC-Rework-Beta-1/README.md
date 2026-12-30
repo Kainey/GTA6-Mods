@@ -56,5 +56,5 @@ The **1.0 update** will include a formula that takes mass into account, for a be
 
 **Credits**
 
-This mod is based on **RealisticDamage** by **LoronsoDev** (MIT License)
-Vibecoded with **Claude AI**
+- This mod is based on **RealisticDamage** by **LoronsoDev** (MIT License)
+- Vibecoded with **Claude AI**
