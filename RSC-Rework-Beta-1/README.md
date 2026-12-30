@@ -37,21 +37,21 @@ The **1.0 update** will include a formula that takes mass into account, for a be
 
 **Experimental** (off by default)
 
-Half damage for your car (PlayerAdvantage)
-A stuck front wheel can burst its tyre (StuckWheelBurst)
-A stuck front wheel can come off (StuckWheelBurst must be on too)
+- Half damage for your car (PlayerAdvantage)
+- A stuck front wheel can burst its tyre (StuckWheelBurst)
+- A stuck front wheel can come off (StuckWheelBurst must be on too)
  
 
 **Debug** (off by default)
 
-Crash test mode with the numpad
+- Crash test mode with the numpad
  
 
 **Known issues**
 
-Many options have not been fully tested in game
-A car you jump out of while it is moving may not deform
-Excessive damage can still occur
+- Many options have not been fully tested in game
+- A car you jump out of while it is moving may not deform
+- Excessive damage can still occur
  
 
 **Credits**
