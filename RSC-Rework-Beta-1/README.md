@@ -6,7 +6,7 @@ This mod increases the game’s base car deformation, based on speed, what you h
  
 The **EBS (equivalent barrier speed)** is used as the damage scale instead of the relative speed. A crash between two cars does the same damage to each car as hitting a wall at half their relative speed. That wall speed is the **EBS**.
 
-Example: hitting a **wall at 100 km/h** = hitting a **parked car at 200 km/h**, or a **head-on crash** with **both cars** at **100 km/h**.
+Example: hitting a **wall at 100 km/h** = hitting a **parked car at 200 km/h**, or a **head-on crash with both cars at 100 km/h**.
 
 In the original mod, these car crashes counted as a 200 km/h impact for each car involved.
 
